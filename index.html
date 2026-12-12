@@ -210,7 +210,7 @@ function checkRecall(){
   fb.textContent=good?"Верно!":"Не совсем. Правильно: "+w[0]+". Попробуй ещё раз.";
   if(!good)inp.select();
 }
-const top=()=>scrollTo(0,0);
+const goTop=()=>scrollTo(0,0);
 $("card").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.say)say(b.dataset.say);
@@ -220,14 +220,14 @@ $("card").addEventListener("focusin",e=>{if(e.target.id==="recall"){$("card").cl
 $("card").addEventListener("keydown",e=>{if(e.target.id==="recall"&&e.key==="Enter")checkRecall()});
 $("card").addEventListener("input",e=>{if(e.target.id==="note"){const w=dayWords(D)[S.i][0],v=e.target.value.trim();if(v)S.notes[w]=v.slice(0,200);else delete S.notes[w];save()}});
 $("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.i=+b.dataset.i;save();render()}});
-$("dprev").onclick=()=>{if(D>1){D--;S.i=0;render();top()}};
-$("dnext").onclick=()=>{if(D<cur){D++;S.i=0;render();top()}};
-$("prev").onclick=()=>{S.i=(S.i+N-1)%N;save();render();top()};
-$("next").onclick=()=>{S.i=(S.i+1)%N;save();render();top()};
-$("mark").onclick=()=>{if(!W.length)return;const k=dayWords(D)[S.i][0];if(S.learned[k])delete S.learned[k];else{S.learned[k]=iso(new Date());if(S.i<N-1)S.i++}save();render();top()};
+$("dprev").onclick=()=>{if(D>1){D--;S.i=0;render();goTop()}};
+$("dnext").onclick=()=>{if(D<cur){D++;S.i=0;render();goTop()}};
+$("prev").onclick=()=>{S.i=(S.i+N-1)%N;save();render();goTop()};
+$("next").onclick=()=>{S.i=(S.i+1)%N;save();render();goTop()};
+$("mark").onclick=()=>{if(!W.length)return;const k=dayWords(D)[S.i][0];if(S.learned[k])delete S.learned[k];else{S.learned[k]=iso(new Date());if(S.i<N-1)S.i++}save();render();goTop()};
 $("setdayBtn").onclick=()=>{
   const n=Math.max(1,Math.min(DAYS,parseInt($("setday").value,10)||1)),d=midnight(iso(new Date()));
-  d.setDate(d.getDate()-(n-1));S.start=iso(d);S.i=0;save();cur=D=n;render();top();
+  d.setDate(d.getDate()-(n-1));S.start=iso(d);S.i=0;save();cur=D=n;render();goTop();
 };
 
 // Проверки: дня — с выбором ответа, недели — без подсказок, слово нужно написать самому
@@ -235,7 +235,7 @@ let Q=null;
 function startQuiz(words,title,mode,week){
   if(!words.length)return;
   Q={words:shuffle(words),n:0,right:0,miss:[],title,mode,week,done:false};
-  $("learn").hidden=true;$("quiz").hidden=false;ask();top();
+  $("learn").hidden=true;$("quiz").hidden=false;ask();goTop();
 }
 function headHtml(){return '<p class="num">'+esc(Q.title)+' · '+(Q.n+1)+' из '+Q.words.length+'</p><div class="bar"><i style="width:'+(Q.n/Q.words.length*100)+'%"></i></div>'}
 function ask(){
@@ -271,11 +271,11 @@ function finish(){
    '<p>'+(Q.right===all?"Все слова на месте.":"Слова с ошибками стоит пройти ещё раз.")+'</p>'+
    (Q.miss.length?'<p class="miss">'+Q.miss.map(w=>esc(w[0])+" — "+esc(w[2])).join("; ")+'</p><button class="btn pri" id="retry">Повторить только ошибки</button>':"")+
    '<button class="btn" id="quit">К словам</button>';
-  top();
+  goTop();
 }
 $("qcard").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
-  if(b.id==="quit"){$("quiz").hidden=true;$("learn").hidden=false;render();top();return}
+  if(b.id==="quit"){$("quiz").hidden=true;$("learn").hidden=false;render();goTop();return}
   if(b.id==="retry"){startQuiz(Q.miss,"Работа над ошибками",Q.mode,0);return}
   if(b.id==="go"){typed();return}
   if(b.dataset.o===undefined||$("opts").dataset.lock)return;
