@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7 words a day</title>
+<meta name="claude:search" content="Тренажёр английских слов для телефона, 7 words a day. Годовая программа: 365 дней по 7 слов в случайном порядке, всего 2555 слов с транскрипцией и переводом. Для каждого слова несколько способов запомнить, быстрая проверка дня с выбором ответа и недельная проверка без подсказок, где слово нужно написать самому. Карточки слов, vocabulary trainer, flashcards.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#2643d9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Идея: страница словаря. Одна колонка под телефон, одно слово на экран. */
+:root{--bg:#eef1f6;--card:#fff;--ink:#14213d;--muted:#5b6680;--line:#d5dbe8;--accent:#2643d9;--mark:#ffd23f;--on-mark:#14213d;--ok:#1f8a5b;--bad:#c8372d;
+--display:"Unbounded","Arial Black",sans-serif;--body:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1526;--card:#18203a;--ink:#eef1f8;--muted:#9aa5c2;--line:#2a3558;--accent:#8fa2ff;--ok:#5fd0a0;--bad:#ff8479}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1526;--card:#18203a;--ink:#eef1f8;--muted:#9aa5c2;--line:#2a3558;--accent:#8fa2ff;--ok:#5fd0a0;--bad:#ff8479}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body);-webkit-text-size-adjust:100%}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 40px;display:flex;flex-direction:column;gap:14px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.top h1{font:700 22px/1.1 var(--display);letter-spacing:-.01em}
+.top h1 b{background:var(--mark);color:var(--on-mark);padding:0 .25em;border-radius:4px}
+.stat{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.daynav{display:grid;grid-template-columns:44px 1fr 44px;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+.daynav button{height:40px;border-radius:9px;font-weight:600}
+.daynav p{text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.daynav small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+</style>
+<header class="top">
+  <h1><b>7</b> words a day</h1>
+  <p class="stat" id="stat"></p>
+</header>
+
+<style>
+.chips{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.chips button{height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-variant-numeric:tabular-nums}
+.chips button.done{border-color:var(--ok);color:var(--ok)}
+.chips button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--card)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px;display:flex;flex-direction:column;gap:14px}
+.num{font-size:13px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.word{font:700 clamp(26px,9vw,38px)/1.15 var(--display);overflow-wrap:anywhere;transition:filter .2s}
+.card.recall .word,.card.recall .tr{filter:blur(12px);user-select:none}
+.tr{color:var(--muted);font-size:17px;transition:filter .2s}
+.ru{font-size:20px;font-weight:600}
+.spk{display:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);align-items:center;justify-content:center;flex:none}
+.has-tts .spk{display:inline-flex}
+.spk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ways{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0}
+.ways li{padding:14px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.ways h3{font-size:13px;font-weight:600;color:var(--accent);letter-spacing:.03em}
+.ways .en{font-weight:500}
+.sub{color:var(--muted);font-size:15px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=text],input[type=number]{flex:1 1 150px;min-width:0;font:inherit;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn{padding:11px 16px;border-radius:10px;font-weight:600;border:1px solid var(--line);background:var(--card)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--card)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:var(--card)}
+.fb{font-weight:600;min-height:1.5em}
+.fb.good{color:var(--ok)}.fb.bad{color:var(--bad)}
+.nav{display:grid;grid-template-columns:auto 1fr auto;gap:8px}
+.foot{display:grid;gap:8px}
+.foot .btn{font-size:15px;padding:12px 8px}
+.due{border:2px solid var(--accent);border-radius:14px;padding:12px 14px;background:var(--card);font-weight:500}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+summary{cursor:pointer;font-weight:600;color:var(--muted)}
+details>div{display:flex;flex-direction:column;gap:8px;padding-top:10px}
+</style>
+<section id="learn">
+  <div class="wrap" style="padding:0">
+    <div class="daynav">
+      <button id="dprev" aria-label="Предыдущий день">←</button>
+      <p id="dlabel">Загружаю слова…</p>
+      <button id="dnext" aria-label="Следующий день">→</button>
+    </div>
+    <p class="due" id="due" hidden></p>
+    <div class="chips" id="chips" role="group" aria-label="Слова дня"></div>
+    <article class="card" id="card"><p class="sub">Загружаю слова…</p></article>
+    <div class="nav">
+      <button class="btn" id="prev" aria-label="Предыдущее слово">←</button>
+      <button class="btn pri" id="mark">Запомнил</button>
+      <button class="btn" id="next" aria-label="Следующее слово">→</button>
+    </div>
+    <div class="foot">
+      <button class="btn" id="quizDay">Быстрая проверка 7 слов дня</button>
+      <button class="btn" id="quizWeek"></button>
+    </div>
+    <details>
+      <summary>Настройки</summary>
+      <div>
+        <p class="sub">Программа идёт по календарю: каждый день открываются новые 7 слов. Прогресс хранится в этом браузере. Если открыли приложение на другом устройстве, укажите здесь, какой сегодня день программы.</p>
+        <div class="row"><input id="setday" type="number" min="1" max="365" inputmode="numeric" aria-label="Номер сегодняшнего дня"><button class="btn" id="setdayBtn">Сохранить</button></div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<style>
+.q-ru{font:700 clamp(22px,7vw,30px)/1.2 var(--display);overflow-wrap:anywhere}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:500;font-size:17px}
+.opts button.right{border-color:var(--ok);background:var(--ok);color:var(--card)}
+.opts button.wrong{border-color:var(--bad);color:var(--bad)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.score{font:700 44px/1 var(--display);font-variant-numeric:tabular-nums}
+.miss{color:var(--muted);font-size:15px}
+</style>
+<section id="quiz" hidden>
+  <article class="card" id="qcard"></article>
+</section>
+
+</div>
+<script>
+// Слова лежат в words.json: [слово, транскрипция, перевод] или с ассоциацией, примером, переводом примера и словосочетаниями.
+const KEY="seven-words-v1",N=7,$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const midnight=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+let S={v:2,start:iso(new Date()),learned:{},notes:{},weeks:{},i:0};
+try{
+  const v=JSON.parse(localStorage.getItem(KEY));
+  if(v&&typeof v==="object"){
+    if(v.v===2)S=Object.assign(S,v);
+    else if(v.learned&&typeof v.learned==="object")for(const k in v.learned)S.learned[k.replace(/^[a-z]:/,"")]=v.learned[k]; // первая версия: ключи вида b:borrow
+  }
+}catch(e){}
+for(const k of["learned","notes","weeks"])if(!S[k]||typeof S[k]!=="object")S[k]={};
+if(!/^\d{4}-\d{2}-\d{2}$/.test(S.start))S.start=iso(new Date());
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+let W=[],ORDER=[],DAYS=365,SAME={},cur=1,D=1;
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const today=()=>Math.round((midnight(iso(new Date()))-midnight(S.start))/864e5)+1;
+const dayWords=d=>ORDER.slice((d-1)*N,d*N).map(i=>W[i]);
+const weekOf=d=>Math.ceil(d/N);
+const weekEnd=n=>Math.min(n*N,DAYS);
+const weekWords=n=>{let a=[];for(let d=(n-1)*N+1;d<=weekEnd(n);d++)a=a.concat(dayWords(d));return a};
+
+let tts=null;
+const canSpeak="speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;
+const spkIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
+function sayLocal(text){try{const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function say(text){if(tts)tts.speak(text,{language:"en",rate:0.9}).catch(()=>{if(canSpeak)sayLocal(text)});else if(canSpeak)sayLocal(text)}
+if(canSpeak)document.body.classList.add("has-tts");
+
+function render(){
+  if(!W.length)return;
+  const list=dayWords(D),n=weekOf(D);
+  if(!(S.i>=0&&S.i<N))S.i=0;
+  $("stat").textContent="Выучено "+Object.keys(S.learned).length+" из "+W.length;
+  $("dlabel").innerHTML="День "+D+" из "+DAYS+"<small>неделя "+n+(D===cur?" · сегодня":"")+"</small>";
+  $("dprev").disabled=D<=1;$("dnext").disabled=D>=cur;
+  $("chips").innerHTML=list.map((w,i)=>'<button data-i="'+i+'" class="'+(S.learned[w[0]]?"done":"")+'" aria-current="'+(i===S.i)+'" aria-label="Слово '+(i+1)+'">'+(S.learned[w[0]]?"✓":i+1)+'</button>').join("");
+  const w=list[S.i],rich=w.length>3;
+  let ways;
+  if(rich)ways=
+   '<li><h3>1 · Ассоциация</h3><p>'+esc(w[3])+'</p></li>'+
+   '<li><h3>2 · В предложении</h3><div class="row"><p class="en">'+esc(w[4])+'</p><button class="spk" data-say="'+esc(w[4])+'" aria-label="Послушать пример">'+spkIcon+'</button></div><p class="sub">'+esc(w[5])+'</p></li>'+
+   (w[6]?'<li><h3>3 · Словосочетания</h3><p class="en">'+esc(w[6])+'</p></li>':'<li><h3>3 · Своё предложение</h3><p>Составь своё короткое предложение с этим словом про сегодняшний день.</p></li>')+
+   '<li><h3>4 · Вслух</h3><p>Произнеси слово и пример вслух три раза.</p></li>';
+  else ways=
+   '<li><h3>1 · Своя ассоциация</h3><p>На какое русское слово похоже «'+esc(w[0])+'» по звучанию? Свяжи его со значением «'+esc(w[2])+'» в одну яркую картинку и запиши.</p><input id="note" type="text" autocomplete="off" aria-label="Моя ассоциация" placeholder="Моя ассоциация"></li>'+
+   '<li><h3>2 · Своё предложение</h3><p>Составь короткое предложение с этим словом про свой сегодняшний день и скажи его вслух.</p></li>'+
+   '<li><h3>3 · Вслух</h3><p>Произнеси слово вслух три раза, глядя на транскрипцию.</p></li>';
+  const k=rich?5:4;
+  $("card").className="card";
+  $("card").innerHTML=
+   '<p class="num">Слово '+(S.i+1)+' из '+N+'</p>'+
+   '<div class="head"><h2 class="word">'+esc(w[0])+'</h2><button class="spk" data-say="'+esc(w[0])+'" aria-label="Послушать слово">'+spkIcon+'</button></div>'+
+   '<div>'+(w[1]?'<p class="tr">/'+esc(w[1])+'/</p>':'')+'<p class="ru">'+esc(w[2])+'</p></div>'+
+   '<ol class="ways">'+ways+
+   '<li><h3>'+k+' · По памяти</h3><p class="sub">Нажми на поле — слово скроется. Напиши его по-английски.</p><div class="row"><input id="recall" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Напиши слово по-английски" placeholder="'+esc(w[2])+'"><button class="btn" id="check">Проверить</button></div><p class="fb" id="fb" role="status"></p></li>'+
+   '</ol>';
+  if(!rich)$("note").value=S.notes[w[0]]||"";
+  const m=$("mark");m.textContent=S.learned[w[0]]?"✓ Запомнил":"Запомнил";m.className="btn "+(S.learned[w[0]]?"ok":"pri");
+  const open=cur>=weekEnd(n),best=S.weeks[n],qw=$("quizWeek");
+  qw.disabled=!open;
+  qw.textContent=open?"Проверка недели "+n+" без подсказок"+(best?" · лучший результат "+best.r+" из "+best.t:""):"Проверка недели "+n+" откроется в день "+weekEnd(n);
+  const dueNow=D===cur&&open&&!best;
+  qw.className="btn"+(dueNow?" pri":"");
+  $("due").hidden=!dueNow;
+  $("due").textContent="Неделя "+n+" пройдена. Сегодня проверка: "+weekWords(n).length+" слов недели, без подсказок.";
+  $("setday").value=cur;
+}
+function checkRecall(){
+  const w=dayWords(D)[S.i],inp=$("recall"),fb=$("fb");if(!inp.value.trim())return;
+  const good=inp.value.trim().toLowerCase()===w[0].toLowerCase();
+  $("card").classList.remove("recall");
+  fb.className="fb "+(good?"good":"bad");
+  fb.textContent=good?"Верно!":"Не совсем. Правильно: "+w[0]+". Попробуй ещё раз.";
+  if(!good)inp.select();
+}
+const top=()=>scrollTo(0,0);
+$("card").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.say)say(b.dataset.say);
+  if(b.id==="check")checkRecall();
+});
+$("card").addEventListener("focusin",e=>{if(e.target.id==="recall"){$("card").classList.add("recall");$("fb").textContent=""}});
+$("card").addEventListener("keydown",e=>{if(e.target.id==="recall"&&e.key==="Enter")checkRecall()});
+$("card").addEventListener("input",e=>{if(e.target.id==="note"){const w=dayWords(D)[S.i][0],v=e.target.value.trim();if(v)S.notes[w]=v.slice(0,200);else delete S.notes[w];save()}});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.i=+b.dataset.i;save();render()}});
+$("dprev").onclick=()=>{if(D>1){D--;S.i=0;render();top()}};
+$("dnext").onclick=()=>{if(D<cur){D++;S.i=0;render();top()}};
+$("prev").onclick=()=>{S.i=(S.i+N-1)%N;save();render();top()};
+$("next").onclick=()=>{S.i=(S.i+1)%N;save();render();top()};
+$("mark").onclick=()=>{if(!W.length)return;const k=dayWords(D)[S.i][0];if(S.learned[k])delete S.learned[k];else{S.learned[k]=iso(new Date());if(S.i<N-1)S.i++}save();render();top()};
+$("setdayBtn").onclick=()=>{
+  const n=Math.max(1,Math.min(DAYS,parseInt($("setday").value,10)||1)),d=midnight(iso(new Date()));
+  d.setDate(d.getDate()-(n-1));S.start=iso(d);S.i=0;save();cur=D=n;render();top();
+};
+
+// Проверки: дня — с выбором ответа, недели — без подсказок, слово нужно написать самому
+let Q=null;
+function startQuiz(words,title,mode,week){
+  if(!words.length)return;
+  Q={words:shuffle(words),n:0,right:0,miss:[],title,mode,week,done:false};
+  $("learn").hidden=true;$("quiz").hidden=false;ask();top();
+}
+function headHtml(){return '<p class="num">'+esc(Q.title)+' · '+(Q.n+1)+' из '+Q.words.length+'</p><div class="bar"><i style="width:'+(Q.n/Q.words.length*100)+'%"></i></div>'}
+function ask(){
+  const w=Q.words[Q.n];Q.done=false;
+  if(Q.mode==="type"){
+    $("qcard").innerHTML=headHtml()+'<p class="sub">Напиши по-английски</p><h2 class="q-ru">'+esc(w[2])+'</h2>'+
+     '<div class="row"><input id="ans" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Ответ по-английски"><button class="btn pri" id="go">Проверить</button></div>'+
+     '<p class="fb" id="qfb" role="status"></p><button class="btn" id="quit">Выйти из проверки</button>';
+    $("ans").focus();
+  }else{
+    const others=shuffle(W.filter(x=>x[0]!==w[0]&&x[2]!==w[2])).slice(0,3).map(x=>x[0]);
+    $("qcard").innerHTML=headHtml()+'<p class="sub">Как это по-английски?</p><h2 class="q-ru">'+esc(w[2])+'</h2>'+
+     '<div class="opts" id="opts">'+shuffle(others.concat(w[0])).map(o=>'<button data-o="'+esc(o)+'">'+esc(o)+'</button>').join("")+'</div>'+
+     '<button class="btn" id="quit">Выйти из проверки</button>';
+  }
+}
+function typed(){
+  const w=Q.words[Q.n],inp=$("ans");
+  if(Q.done){Q.n++;Q.n<Q.words.length?ask():finish();return}
+  const a=inp.value.trim().toLowerCase();if(!a)return;
+  const good=a===w[0].toLowerCase()||(SAME[w[2]]||[]).includes(a);
+  if(good)Q.right++;else Q.miss.push(w);
+  Q.done=true;inp.readOnly=true;
+  $("qfb").className="fb "+(good?"good":"bad");
+  $("qfb").textContent=good?"Верно: "+w[0]:"Правильно: "+w[0];
+  $("go").textContent=Q.n+1<Q.words.length?"Дальше":"Результат";
+  say(w[0]);
+}
+function finish(){
+  const all=Q.words.length;
+  if(Q.week){const b=S.weeks[Q.week];if(!b||Q.right>b.r)S.weeks[Q.week]={r:Q.right,t:all,d:iso(new Date())};save()}
+  $("qcard").innerHTML='<p class="num">'+esc(Q.title)+'</p><p class="score">'+Q.right+' / '+all+'</p>'+
+   '<p>'+(Q.right===all?"Все слова на месте.":"Слова с ошибками стоит пройти ещё раз.")+'</p>'+
+   (Q.miss.length?'<p class="miss">'+Q.miss.map(w=>esc(w[0])+" — "+esc(w[2])).join("; ")+'</p><button class="btn pri" id="retry">Повторить только ошибки</button>':"")+
+   '<button class="btn" id="quit">К словам</button>';
+  top();
+}
+$("qcard").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="quit"){$("quiz").hidden=true;$("learn").hidden=false;render();top();return}
+  if(b.id==="retry"){startQuiz(Q.miss,"Работа над ошибками",Q.mode,0);return}
+  if(b.id==="go"){typed();return}
+  if(b.dataset.o===undefined||$("opts").dataset.lock)return;
+  $("opts").dataset.lock=1;
+  const w=Q.words[Q.n],good=b.dataset.o===w[0];
+  if(good)Q.right++;else{Q.miss.push(w);b.classList.add("wrong")}
+  [...$("opts").children].forEach(x=>{if(x.dataset.o===w[0])x.classList.add("right")});
+  say(w[0]);
+  setTimeout(()=>{Q.n++;Q.n<Q.words.length?ask():finish()},good?700:1600);
+});
+$("qcard").addEventListener("keydown",e=>{if(e.target.id==="ans"&&e.key==="Enter"){e.preventDefault();typed()}});
+$("quizDay").onclick=()=>{if(W.length)startQuiz(dayWords(D),"День "+D,"choice",0)};
+$("quizWeek").onclick=()=>{if(!W.length)return;const n=weekOf(D);if(cur>=weekEnd(n))startQuiz(weekWords(n),"Неделя "+n,"type",n)};
+
+fetch("words.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  W=d;DAYS=Math.floor(W.length/N);
+  ORDER=W.map((_,i)=>i);const rnd=rng(2555); // порядок случайный, но одинаковый на всех устройствах
+  for(let i=ORDER.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[ORDER[i],ORDER[j]]=[ORDER[j],ORDER[i]]}
+  W.forEach(w=>{(SAME[w[2]]=SAME[w[2]]||[]).push(w[0].toLowerCase())});
+  cur=D=Math.max(1,Math.min(DAYS,today()));
+  save();render();
+}).catch(()=>{$("card").innerHTML='<p>Не удалось загрузить слова. Проверь интернет и обнови страницу.</p>';$("dlabel").textContent="Нет связи"});
+if(window.claude&&window.claude.use)window.claude.use("tts").then(t=>{if(t){tts=t;document.body.classList.add("has-tts")}}).catch(()=>{});
+</script>
+</body>
+</html>
